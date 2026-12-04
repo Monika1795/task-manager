@@ -1,0 +1,31 @@
+{
+  "name": "task-manager",
+  "version": "1.0.0",
+  "description": "Production-style mini project management backend",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "migrate:create": "node-pg-migrate create -f migrate.config.cjs -j js --migration-filename-format index",
+    "migrate:up": "node-pg-migrate up -f migrate.config.cjs",
+    "migrate:down": "node-pg-migrate down -f migrate.config.cjs",
+    "migrate:redo": "node-pg-migrate redo -f migrate.config.cjs",
+    "seed:dev": "node scripts/seed.dev.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "node-pg-migrate": "^9.0.0",
+    "pg": "^8.22.0",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
