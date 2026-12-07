@@ -1,5 +1,6 @@
 const { pool } = require('../config/db');
 const HTTP_STATUS = require('../constants/httpStatus');
+const AppError = require('../utils/AppError');
 
 async function getHealth(req, res, next) {
   try {
@@ -16,9 +17,14 @@ async function getHealth(req, res, next) {
       },
     });
   } catch (error) {
-    error.statusCode = HTTP_STATUS.INTERNAL_SERVER_ERROR;
-    error.message = 'Database connection failed';
-    next(error);
+    // Same client message as before; `cause` keeps the real DB error in server logs
+    next(
+      new AppError(
+        'Database connection failed',
+        HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        { cause: error }
+      )
+    );
   }
 }
 

@@ -8,6 +8,10 @@ const requiredEnvVars = [
   'DB_NAME',
   'DB_USER',
   'DB_PASSWORD',
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+  'JWT_ACCESS_EXPIRES_IN',
+  'JWT_REFRESH_EXPIRES_IN',
 ];
 
 function validateEnv() {
@@ -31,6 +35,12 @@ module.exports = {
       name: process.env.DB_NAME,
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
+    },
+    jwt: {
+      accessSecret: process.env.JWT_ACCESS_SECRET,
+      refreshSecret: process.env.JWT_REFRESH_SECRET,
+      accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN,
+      refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
     },
   },
 };

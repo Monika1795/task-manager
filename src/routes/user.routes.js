@@ -1,54 +1,19 @@
 const express = require('express');
-const { listUsers } = require('../controllers/user.controller');
-const { validateListUsersQuery } = require('../validators/user.validator');
-
+const {
+  createUser,
+  listUsers,
+  getUserById,
+  updateUser,
+  deleteUser,
+} = require('../controllers/user.controller');
+const {
+  validateListUsersQuery,
+  validateUserIdParam,
+  validateUpdateUserBody,
+  validateCreateUserBody,
+} = require('../validators/user.validator');
+const authenticate = require('../middlewares/authenticate');
 const router = express.Router();
-
-/**
- * @openapi
- * components:
- *   schemas:
- *     User:
- *       type: object
- *       description: Public user data. password_hash is never returned.
- *       properties:
- *         id:
- *           type: string
- *           description: BIGINT id, returned as a string to avoid precision loss.
- *           example: "1"
- *         name:
- *           type: string
- *           example: Alice Owner
- *         email:
- *           type: string
- *           format: email
- *           example: alice@example.com
- *         is_active:
- *           type: boolean
- *           example: true
- *         created_at:
- *           type: string
- *           format: date-time
- *         updated_at:
- *           type: string
- *           format: date-time
- *     Pagination:
- *       type: object
- *       properties:
- *         page:
- *           type: integer
- *           example: 1
- *         limit:
- *           type: integer
- *           example: 10
- *         total:
- *           type: integer
- *           description: Total users matching the filters.
- *           example: 2
- *         totalPages:
- *           type: integer
- *           example: 1
- */
 
 /**
  * @openapi
@@ -57,76 +22,135 @@ const router = express.Router();
  *     tags:
  *       - Users
  *     summary: List users
- *     description: >
- *       Returns a paginated list of users, newest first.
- *       Supports search by name or email (case-insensitive, partial match)
- *       and filtering by active status.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: query
  *         name: page
  *         schema:
  *           type: integer
- *           minimum: 1
  *           default: 1
- *         description: Page number.
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
- *           minimum: 1
- *           maximum: 100
  *           default: 10
- *         description: Number of users per page.
  *       - in: query
  *         name: search
  *         schema:
  *           type: string
- *           maxLength: 100
- *         description: Case-insensitive partial match on name or email.
  *       - in: query
  *         name: is_active
  *         schema:
  *           type: boolean
- *         description: Filter by active status. Omit to return all users.
  *     responses:
  *       200:
- *         description: Users fetched successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: true
- *                 message:
- *                   type: string
- *                   example: Users fetched successfully
- *                 data:
- *                   type: object
- *                   properties:
- *                     users:
- *                       type: array
- *                       items:
- *                         $ref: '#/components/schemas/User'
- *                     pagination:
- *                       $ref: '#/components/schemas/Pagination'
- *       400:
- *         description: Invalid query parameter
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               success: false
- *               message: 'Invalid query parameter "limit": must be an integer between 1 and 100'
- *       500:
- *         description: Failed to fetch users
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         description: OK
  */
-router.get('/', validateListUsersQuery, listUsers);
+router.get('/', authenticate, validateListUsersQuery, listUsers);
+
+/**
+ * @openapi
+ * /api/v1/users:
+ *   post:
+ *     tags:
+ *       - Users
+ *     summary: Create user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *           example:
+ *             name: Carol Tester
+ *             email: carol@example.com
+ *             password: Secret@123
+ *     responses:
+ *       200:
+ *         description: OK
+ */
+router.post('/', validateCreateUserBody, createUser);
+
+/**
+ * @openapi
+ * /api/v1/users/{id}:
+ *   get:
+ *     tags:
+ *       - Users
+ *     summary: Get user by id
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     responses:
+ *       200:
+ *         description: OK
+ */
+router.get('/:id', authenticate, validateUserIdParam, getUserById);
+
+/**
+ * @openapi
+ * /api/v1/users/{id}:
+ *   patch:
+ *     tags:
+ *       - Users
+ *     summary: Update user
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *           example:
+ *             name: Alice Updated
+ *             email: alice.new@example.com
+ *     responses:
+ *       200:
+ *         description: OK
+ */
+router.patch(
+  '/:id',
+  authenticate,
+  validateUserIdParam,
+  validateUpdateUserBody,
+  updateUser
+);
+
+/**
+ * @openapi
+ * /api/v1/users/{id}:
+ *   delete:
+ *     tags:
+ *       - Users
+ *     summary: Deactivate user
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     responses:
+ *       200:
+ *         description: OK
+ */
+router.delete('/:id', authenticate, validateUserIdParam, deleteUser);
 
 module.exports = router;

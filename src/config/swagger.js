@@ -7,8 +7,6 @@ const options = {
     info: {
       title: 'Project Management API',
       version: '1.0.0',
-      description:
-        'Production-style mini project management backend (Jira-inspired)',
     },
     servers: [
       {
@@ -17,21 +15,11 @@ const options = {
       },
     ],
     components: {
-      schemas: {
-        SuccessResponse: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean', example: true },
-            message: { type: 'string' },
-            data: { type: 'object' },
-          },
-        },
-        ErrorResponse: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean', example: false },
-            message: { type: 'string' },
-          },
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
         },
       },
     },
