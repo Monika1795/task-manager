@@ -18,8 +18,16 @@ const ALLOWED_DB_HOSTS = ['localhost', '127.0.0.1', '::1'];
 const DEV_PASSWORD = 'Password@123';
 const SALT_ROUNDS = 10;
 
-const ALICE = { name: 'Alice Owner', email: 'alice@example.com' };
-const BOB = { name: 'Bob Member', email: 'bob@example.com' };
+const ALICE = {
+  name: 'Alice Owner',
+  email: 'alice@example.com',
+  role: 'admin',
+};
+const BOB = {
+  name: 'Bob Member',
+  email: 'bob@example.com',
+  role: 'user',
+};
 const PROJECT = {
   name: 'Demo Project',
   description: 'Seeded project for local development',
@@ -58,14 +66,23 @@ async function seed() {
     //    RETURNING gives ids for both new and existing rows -> map by email.
     const userResult = await client.query(
       `
-        INSERT INTO users (name, email, password_hash)
-        VALUES ($1, $2, $5), ($3, $4, $5)
+        INSERT INTO users (name, email, password_hash, role)
+        VALUES ($1, $2, $5, $6), ($3, $4, $5, $7)
         ON CONFLICT (email) DO UPDATE
           SET name = EXCLUDED.name,
-              password_hash = EXCLUDED.password_hash
+              password_hash = EXCLUDED.password_hash,
+              role = EXCLUDED.role
         RETURNING id, email;
       `,
-      [ALICE.name, ALICE.email, BOB.name, BOB.email, passwordHash]
+      [
+        ALICE.name,
+        ALICE.email,
+        BOB.name,
+        BOB.email,
+        passwordHash,
+        ALICE.role,
+        BOB.role,
+      ]
     );
 
     const idByEmail = Object.fromEntries(

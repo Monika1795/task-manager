@@ -4,7 +4,8 @@ const { pool } = require('../config/db');
  * Columns that are safe to return to clients.
  * Never use `SELECT *` on users: it would include password_hash.
  */
-const PUBLIC_COLUMNS = 'id, name, email, is_active, created_at, updated_at';
+const PUBLIC_COLUMNS =
+  'id, name, email, role, is_active, created_at, updated_at';
 
 /**
  * Escapes LIKE wildcards so user input is matched literally.
@@ -104,7 +105,7 @@ async function findById(id) {
 async function findByEmailForAuth(email) {
   const result = await pool.query(
     `
-      SELECT id, name, email, password_hash, is_active, created_at, updated_at
+      SELECT id, name, email, role, password_hash, is_active, created_at, updated_at
       FROM users
       WHERE email = $1;
     `,
